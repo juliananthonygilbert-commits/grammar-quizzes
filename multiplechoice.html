@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Multiple Choice Exercise</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background-color: #f7f7f7;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 30px 40px;
+      margin-top: 40px;
+      margin-bottom: 40px;
+      max-width: 800px;
+      width: 100%;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.8);
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      text-align: center;
+      color: darkblue;
+    }
+
+    p {
+      text-align: center;
+    }
+
+    .question {
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .polish {
+      color: #555;
+      font-size: 0.95em;
+      margin-left: 20px;
+      margin-bottom: 10px;
+    }
+
+    .options {
+      margin-left: 20px;
+      margin-bottom: 12px;
+    }
+
+    .option {
+      margin-bottom: 2px;
+      padding: 5px;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .option:hover {
+      background-color: #f0f8ff;
+    }
+
+    .option input {
+      margin-right: 10px;
+      cursor: pointer;
+    }
+
+    .correct {
+      color: green;
+      font-weight: bold;
+      margin-left: 10px;
+    }
+
+    .incorrect {
+      color: red;
+      font-weight: bold;
+      margin-left: 10px;
+    }
+
+    .buttons {
+      text-align: center;
+      margin-top: 30px;
+      cursor: pointer;
+    }
+
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      font-size: 1em;
+      color: darkblue;
+      cursor: pointer;
+      background-color: #f0f8ff;
+      border: 1px solid #87ceeb;
+      border-radius: 4px;
+    }
+
+    button:hover {
+      background-color: #e0f0ff;
+    }
+
+    #score {
+      margin-top: 20px;
+      font-size: 1.1em;
+      font-weight: bold;
+      text-align: center;
+      color: darkblue;
+    }
+
+    .question-number {
+      margin-right: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+<button onclick="location.href='index.html'">more quizzes</button>
+<h1>Verbs Practice</h1>
+<p>Select the correct form of the verb to complete each sentence.</p>
+
+<div id="quiz-container"></div>
+
+<div class="buttons">
+  <button onclick="checkAnswers()">check answers</button>
+  <button onclick="showAnswers()">show answers</button>
+  <button onclick="restartQuiz()">restart quiz</button>
+  <button onclick="randomizeQuiz()">randomize questions</button>
+</div>
+
+<div id="score"></div>
+
+</div>
+
+<script>
+  // Original questions data 
+  const questionsData = [
+    {
+      id: 1,
+      english: "I want __________ rich.",
+      polish: "",
+      correct: "to be",
+      options: ["be", "being", "to be", "been"]
+    },
+    {
+      id: 2,
+      english: "She likes __________.",
+      polish: "",
+      correct: "to run",
+      options: ["run", "to running", "to run", "runs"]
+    },
+    {
+      id: 3,
+      english: "He won't __________ tomorrow.",
+      polish: "",
+      correct: "work",
+      options: ["work", "working", "to work", "works"]
+    },
+    {
+      id: 4,
+      english: "She doesn't want __________ tomorrow.",
+      polish: "",
+      correct: "to work",
+      options: ["work", "working", "to work", "works"]
+    },
+    {
+      id: 5,
+      english: "I hate __________.",
+      polish: "",
+      correct: "to wait",
+      options: ["wait", "to waiting", "to wait", "waits"]
+    },
+    {
+      id: 6,
+      english: "He  __________ to read.",
+      polish: "",
+      correct: "doesn't like",
+      options: ["doesn't like", "doesn't likes", "don't like", "don't likes"]
+    },
+    {
+      id: 7,
+      english: "We would like __________ a ticket to London.",
+      polish: "",
+      correct: "to buy",
+      options: ["buy", "buying", "to buy", "buys"]
+    },
+    {
+      id: 8,
+      english: "Do you want __________?",
+      polish: "",
+      correct: "to eat",
+      options: ["eat", "eating", "to eat", "ate"]
+    },
+    {
+      id: 9,
+      english: "She finished __________ at 5pm.",
+      polish: "",
+      correct: "cleaning",
+      options: ["clean", "cleaning", "to clean", "cleaned"]
+    },
+    {
+      id: 10,
+      english: "I hope __________ to Spain in the summer.",
+      polish: "",
+      correct: "to fly",
+      options: ["fly", "flying", "to fly", "flew"]
+    },
+    {
+      id: 11,
+      english: "Would you like __________ a film?",
+      polish: "",
+      correct: "to watch",
+      options: ["watch", "watching", "to watch", "to watching"]
+    },
+    {
+      id: 12,
+      english: "She  __________ cook.",
+      polish: "",
+      correct: "likes to",
+      options: ["likes to", "like to", "likes", "like"]
+    }
+  ];
+
+  let currentQuestions = [];
+  let answers = {};
+
+  // Function to shuffle array (Fisher-Yates algorithm)
+  function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  // Function to generate quiz HTML
+  function generateQuiz(questions) {
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = '';
+    
+    questions.forEach((question, index) => {
+      const questionNumber = index + 1;
+      const questionDiv = document.createElement('div');
+      questionDiv.className = 'question';
+      
+      // Store the correct answer
+      answers[`q${questionNumber}`] = question.correct;
+      
+      // Create question HTML
+      questionDiv.innerHTML = `
+        <div class="question-number">${questionNumber}. ${question.english}<span id="r${questionNumber}"></span></div>
+        <div class="polish">${question.polish}</div>
+        <div class="options">
+          ${question.options.map((option, optIndex) => {
+            const letter = String.fromCharCode(97 + optIndex); // a, b, c, d
+            return `
+            <div class="option" data-question="q${questionNumber}" data-value="${option}">
+              <input type="radio" name="q${questionNumber}" value="${option}" id="q${questionNumber}_${optIndex}">
+              <label for="q${questionNumber}_${optIndex}">${letter}) ${option}</label>
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+      
+      container.appendChild(questionDiv);
+    });
+    
+    // Add click event listeners to option divs
+    addOptionClickListeners();
+  }
+
+  // Function to add click event listeners to option divs
+  function addOptionClickListeners() {
+    const optionDivs = document.querySelectorAll('.option');
+    optionDivs.forEach(optionDiv => {
+      optionDiv.addEventListener('click', function(e) {
+        const questionName = this.getAttribute('data-question');
+        const optionValue = this.getAttribute('data-value');
+        const radioInput = this.querySelector('input[type="radio"]');
+        
+        if (radioInput) {
+          radioInput.checked = true;
+          
+          // Optional: Trigger a change event for any other listeners
+          radioInput.dispatchEvent(new Event('change'));
+        }
+      });
+    });
+  }
+
+  // Function to randomize the quiz
+  function randomizeQuiz() {
+    // Shuffle questions
+    const shuffledQuestions = shuffleArray([...questionsData]);
+    
+    // Shuffle options for each question
+    shuffledQuestions.forEach(question => {
+      question.options = shuffleArray([...question.options]);
+    });
+    
+    currentQuestions = shuffledQuestions;
+    generateQuiz(shuffledQuestions);
+    document.getElementById('score').textContent = "";
+  }
+
+  // Function to check answers
+  function checkAnswers() {
+    if (currentQuestions.length === 0) {
+      randomizeQuiz();
+    }
+    
+    let score = 0;
+    const total = currentQuestions.length;
+
+    for (let i = 1; i <= total; i++) {
+      const questionName = "q" + i;
+      const selectedOption = document.querySelector(`input[name="${questionName}"]:checked`);
+      const result = document.getElementById("r" + i);
+
+      if (selectedOption) {
+        if (selectedOption.value === answers[questionName]) {
+          result.textContent = "✓ ";
+          result.className = "correct";
+          score++;
+        } else {
+          result.textContent = "✗ ";
+          result.className = "incorrect";
+        }
+      } else {
+        result.textContent = "✗ ";
+        result.className = "incorrect";
+      }
+    }
+
+    const percentage = Math.round((score / total) * 100);
+    document.getElementById("score").textContent =
+      "Score: " + score + " / " + total + " (" + percentage + "%)";
+  }
+
+  // Function to show answers
+  function showAnswers() {
+    if (currentQuestions.length === 0) {
+      randomizeQuiz();
+    }
+    
+    const total = currentQuestions.length;
+    
+    for (let i = 1; i <= total; i++) {
+      const questionName = "q" + i;
+      const correctAnswer = answers[questionName];
+      const result = document.getElementById("r" + i);
+      
+      // Uncheck all options first
+      const allOptions = document.querySelectorAll(`input[name="${questionName}"]`);
+      allOptions.forEach(option => option.checked = false);
+      
+      // Check the correct option
+      const correctOption = document.querySelector(`input[name="${questionName}"][value="${correctAnswer}"]`);
+      if (correctOption) {
+        correctOption.checked = true;
+      }
+      
+      result.textContent = "✓";
+      result.className = "correct";
+    }
+    
+    document.getElementById("score").textContent = "Score: " + total + " / " + total + " (100%)";
+  }
+
+  // Function to restart quiz
+  function restartQuiz() {
+    const total = currentQuestions.length || 12;
+    
+    for (let i = 1; i <= total; i++) {
+      const questionName = "q" + i;
+      const allOptions = document.querySelectorAll(`input[name="${questionName}"]`);
+      if (allOptions.length > 0) {
+        allOptions.forEach(option => option.checked = false);
+        
+        const result = document.getElementById("r" + i);
+        if (result) {
+          result.textContent = "";
+          result.className = "";
+        }
+      }
+    }
+    document.getElementById('score').textContent = "";
+  }
+
+  // Initialize the quiz on page load
+  window.onload = function() {
+    randomizeQuiz();
+  };
+</script>
+
+</body>
+</html>
